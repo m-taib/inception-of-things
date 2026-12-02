@@ -1,0 +1,56 @@
+
+Vagrant.configure("2") do |config|
+
+  # Debian 13
+  config.vm.box = "cloudsoe/debian-13"
+
+  # Share the project directory with the VM
+  config.vm.synced_folder ".", "/vagrant"
+
+  # Server machine
+  config.vm.define "bel-kdioS" do |server|
+
+    server.vm.hostname = "bel-kdioS"
+
+    # Private network
+    server.vm.network "private_network",
+      ip: "192.168.56.110"
+
+    # VirtualBox configuration
+    server.vm.provider "virtualbox" do |vb|
+      vb.name = "bel-kdioS-p2"
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+
+    # Install K3s in server mode
+    server.vm.provision "shell",
+      privileged: true,
+      inline: <<-SHELL
+
+        if ! command -v k3s >/dev/null 2>&1; then
+          echo "Installing K3s..."
+
+          curl -sfL https://get.k3s.io | \
+            INSTALL_K3S_CHANNEL=stable sh -s - server \
+            --node-ip 192.168.56.110 \
+            --write-kubeconfig-mode 644
+        else
+          echo "K3s is already installed."
+        fi
+
+        echo "Waiting for K3s API..."
+
+        until kubectl get nodes >/dev/null 2>&1; do
+          sleep 5
+        done
+
+      SHELL
+
+    # Deploy applications, services and ingress
+    server.vm.provision "shell",
+      path: "scripts/deploy.sh",
+      privileged: true
+
+  end
+end
