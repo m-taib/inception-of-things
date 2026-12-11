@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/m-taib/iot-app.git
+    repoURL: https://github.com/m-taib/mtaib-app.git
     targetRevision: HEAD
     path: .
   destination:

@@ -75,7 +75,7 @@ echo "=================================="
 kubectl wait --for=condition=ready pods \
     --all \
     -n "$NAMESPACE" \
-    --timeout=300s
+    --timeout=60s
 
 echo "=================================="
 echo " Applying application.yaml"
@@ -101,3 +101,4 @@ echo " Installation completed!"
 echo "=================================="
 
 echo "Argo CD URL: http://localhost:8888"
+echo "kubectl port-forward svc/argocd-server -n argocd 8080:443"
